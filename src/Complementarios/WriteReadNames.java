@@ -5,7 +5,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
 
-public class WriteNames {
+public class WriteReadNames {
 
     private File file = null;
     public Scanner sc = null;
@@ -15,12 +15,13 @@ public class WriteNames {
     private void createFile() {
         file = new File("resultados\\complementarios\\alumnos.txt");
         try {
-            file.createNewFile();
+            if (!file.exists()) {
+                file.createNewFile();
+            }
             fw = new FileWriter(file, true);
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }
-
     }
 
     private void automaticMode() {
@@ -28,7 +29,10 @@ public class WriteNames {
 
         try {
             for (String name : names) {
-                fw.write(name + "\n");
+                for (int j = 0; j < name.length(); j++) {
+                    fw.write(name.charAt(j));
+                }
+                fw.write("\n");
             }
             fw.close();
         } catch (IOException e) {
@@ -36,7 +40,7 @@ public class WriteNames {
         }
     }
 
-    private void manualMode() {
+    private void manualMode() throws IOException {
         System.out.println();
         sc.nextLine();
 
@@ -45,15 +49,12 @@ public class WriteNames {
             String name = sc.nextLine();
 
             try {
-                for (int j = 0; j < name.length(); j++) {
-                    fw.write(name.charAt(j));
-                }
-                fw.write("\n");
-                fw.close();
+                fw.write(name + "\n");
             } catch (IOException e) {
                 System.err.println("Error al escribir el nombre " + name);
             }
         }
+        fw.close();
     }
 
 
@@ -65,16 +66,19 @@ public class WriteNames {
             int mode = sc.nextInt();
             if (mode == 2) {
                 manualMode();
+            } else {
+                automaticMode();
             }
         } catch (Exception e) {
             System.err.println("Se eligio automatico por ser el modo por defecto.");
+            automaticMode();
         }
-        automaticMode();
+
         System.out.println("\nLos nombres han sido escritos!");
     }
 
     public static void main(String[] args) {
-        WriteNames wn = new WriteNames();
+        WriteReadNames wn = new WriteReadNames();
         wn.sc = new Scanner(System.in);
         wn.createFile();
         wn.selectMode();
